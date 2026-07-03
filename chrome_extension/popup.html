@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    width: 360px;
+    background: #f3f6fb;
+    color: #1a1a2e;
+    font-size: 13px;
+  }
+  .header {
+    background: linear-gradient(135deg, #1F4E79, #2B6CB0);
+    color: white;
+    padding: 14px 16px 10px;
+  }
+  .header h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .header p  { font-size: 11px; opacity: 0.8; margin-top: 3px; }
+
+  .section { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+  .section label { font-weight: 600; font-size: 11px; color: #4a5568; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+  .preview-field { background: white; border: 1px solid #cbd5e0; border-radius: 4px; padding: 6px 8px; font-size: 12px; min-height: 26px; max-height: 60px; overflow: hidden; color: #2d3748; white-space: pre-wrap; word-break: break-word; }
+  .preview-field.empty { color: #a0aec0; font-style: italic; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .extras { padding: 10px 14px; }
+  .extras label { font-weight: 600; font-size: 11px; color: #4a5568; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+  textarea, input[type=text], select {
+    width: 100%; border: 1px solid #cbd5e0; border-radius: 4px;
+    padding: 6px 8px; font-size: 12px; background: white;
+    color: #2d3748; resize: vertical;
+  }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #2B6CB0; border-color: transparent; }
+
+  .btn-row { display: flex; gap: 8px; padding: 12px 14px 14px; }
+  button {
+    flex: 1; padding: 9px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: background 0.15s;
+  }
+  #btn-save  { background: #1F4E79; color: white; }
+  #btn-save:hover  { background: #1a3f62; }
+  #btn-generate  { background: #375623; color: white; }
+  #btn-generate:hover  { background: #2a4019; }
+  #btn-generate:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  #status {
+    margin: 0 14px 12px; padding: 8px 10px; border-radius: 6px;
+    font-size: 12px; display: none;
+  }
+  #status.ok    { background: #c6efce; color: #276221; display: block; }
+  #status.error { background: #ffd7d7; color: #822; display: block; }
+  #status.info  { background: #bdd7ee; color: #1f4e79; display: block; }
+
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 5px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>LinkedIn Outreach Saver</h1>
+  <p id="page-url">Scraping profile...</p>
+</div>
+
+<div class="section">
+  <div class="row2">
+    <div>
+      <label>Name</label>
+      <div class="preview-field" id="pv-name"></div>
+    </div>
+    <div>
+      <label>Region</label>
+      <div class="preview-field" id="pv-region"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="row2">
+    <div>
+      <label>Degree</label>
+      <div class="preview-field" id="pv-degree"></div>
+    </div>
+    <div>
+      <label>Followers</label>
+      <div class="preview-field" id="pv-followers"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <label>Mutual Connections</label>
+  <div class="preview-field" id="pv-mutual"></div>
+</div>
+
+<div class="section">
+  <label>Education</label>
+  <div class="preview-field" id="pv-education"></div>
+</div>
+
+<div class="section">
+  <label>Current Role &amp; Company</label>
+  <div class="preview-field" id="pv-role"></div>
+</div>
+
+<div class="section">
+  <label>Headline</label>
+  <div class="preview-field" id="pv-headline"></div>
+</div>
+
+<div class="section">
+  <label>About (auto-detected)</label>
+  <div class="preview-field" id="pv-about" style="max-height:80px;overflow:hidden;"></div>
+</div>
+
+<div class="section">
+  <label>Career History (scroll page first to load)</label>
+  <div class="preview-field" id="pv-career"></div>
+</div>
+
+<div class="section">
+  <label>Top Skills (auto-detected)</label>
+  <div class="preview-field" id="pv-skills"></div>
+</div>
+
+<div class="section">
+  <label>Recent Activity (auto-detected)</label>
+  <div class="preview-field" id="pv-activity"></div>
+</div>
+
+<div class="extras">
+  <div style="margin-bottom:10px">
+    <label>Your Goal for This Person</label>
+    <select id="inp-goal">
+      <option value="">-- select --</option>
+      <option value="Vacancy Discussion">Vacancy Discussion</option>
+      <option value="Referral">Referral</option>
+      <option value="Advice">Advice</option>
+      <option value="Call">Call</option>
+      <option value="Content Engagement">Content Engagement</option>
+      <option value="General Connection">General Connection</option>
+    </select>
+  </div>
+  <div style="margin-bottom:10px">
+    <label>Relevance Notes (which job / why this person)</label>
+    <textarea id="inp-relevance" rows="2" placeholder="e.g. ICT PM role at Spark, mutual connection via Ahmed"></textarea>
+  </div>
+  <div>
+    <label>Extra Notes (optional)</label>
+    <textarea id="inp-notes" rows="2" placeholder="Anything else useful"></textarea>
+  </div>
+</div>
+
+<div id="status"></div>
+
+<div class="btn-row">
+  <button id="btn-save">Save to Tracker</button>
+  <button id="btn-generate">Save + Generate Messages</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

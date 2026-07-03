@@ -1,0 +1,23 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Environment — never commit your API key
+.env
+
+# Personal files
+*.pdf
+output/
+cover_letters/
+
+# Excel outputs
+*.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
